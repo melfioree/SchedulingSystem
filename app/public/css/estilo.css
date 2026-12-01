@@ -129,6 +129,7 @@ main h2.h5:not(.modal-title):first-child { margin-top: 0; }
 .modal-header, .modal-footer { border-color: var(--verde-claro); }
 
 .btn-perfil {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -181,3 +182,85 @@ main h2.h5:not(.modal-title):first-child { margin-top: 0; }
 
 .alert { transition: opacity 0.4s; }
 .alert.saindo { opacity: 0; }
+
+.contador {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--verde-escuro);
+  border-radius: 999px;
+  background-color: #fbbf24;
+  color: var(--texto);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1rem;
+  text-align: center;
+}
+.notificacoes {
+  width: 22rem;
+  max-height: 24rem;
+  overflow-y: auto;
+  padding-bottom: 0;
+}
+.notificacao {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid #eef2ef;
+}
+.notificacao p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.notificacao small {
+  color: #6b7a72;
+  font-size: 0.75rem;
+}
+.notificacao.nova {
+  background-color: #f3fbf6;
+  box-shadow: inset 3px 0 0 var(--verde);
+}
+.notificacao.nova p { font-weight: 600; }
+.sem-notificacao {
+  margin: 0;
+  padding: 0.25rem 1rem 0.85rem;
+  color: #6b7a72;
+  font-size: 0.875rem;
+}
+
+.info-contato {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-left: 0.4rem;
+  padding: 0;
+  border: 1px solid var(--verde);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--verde);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+  transition: background-color 0.2s, color 0.2s;
+}
+.info-contato:hover,
+.info-contato[aria-describedby] {
+  background-color: var(--verde);
+  color: #fff;
+}
+.popover {
+  --bs-popover-border-color: #d5e5db;
+  --bs-popover-border-radius: 0.75rem;
+  font-family: inherit;
+}
+.contato {
+  font-size: 0.875rem;
+}
+.contato strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}

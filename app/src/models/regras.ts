@@ -73,10 +73,18 @@ function adicionarDiasUteis(data: Date, quantidade: number): Date {
   return r;
 }
 
-export function pedidoExpirou(criadoEm: Date, agora: Date = new Date()): boolean {
-  return agora >= adicionarDiasUteis(criadoEm, 2);
+export function prazoDoPedido(criadoEm: Date): Date {
+  return adicionarDiasUteis(criadoEm, 2);
 }
 
+export function pedidoExpirou(criadoEm: Date, agora: Date = new Date()): boolean {
+  return agora >= prazoDoPedido(criadoEm);
+}
+
+export const AVISO_SOCIO_HORAS = 24;
+export const AVISO_CLIENTE_HORAS = 12;
+export const LEMBRETE_HORAS = 24;
+export const TELEFONE_EMPRESA = '(35) 2777-2777';
 export const DURACOES_MIN = [30, 60, 90, 120];
 
 export function duracaoValida(minutos: number): boolean {
@@ -88,6 +96,12 @@ export function fimDoExpediente(dia: Date): Date {
 }
 
 export const ASSUNTO_MAX = 100;
+export const MOTIVO_MAX = 200;
+
+export function lerMotivo(valor: unknown): string | null {
+  const texto = String(valor || '').trim().slice(0, MOTIVO_MAX);
+  return texto || null;
+}
 
 export function formatarTelefone(digitos: string | null): string {
   if (!digitos) return '';

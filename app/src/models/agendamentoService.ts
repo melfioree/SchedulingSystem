@@ -1,4 +1,5 @@
 import { prisma } from '../db';
+import { notificar, quando } from './notificacaoService';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 import type { TipoReuniao } from '../generated/prisma/enums';
 import {
@@ -63,21 +64,26 @@ export async function pedirReuniao(
   assunto: string,
   tipo: TipoReuniao,
 ): Promise<'ok' | 'conflito'> {
-  return prisma.$transaction(async (tx) => {
+  const pedido = await prisma.$transaction(async (tx) => {
     await travarSocio(tx, socioId);
 
     const dia = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
     const livres = await horariosLivres(socioId, dia, tx);
 
     if (!livres.some((h) => h.getTime() === inicio.getTime())) {
-      return 'conflito';
+      return null;
     }
 
-    await tx.agendamento.create({
+    return tx.agendamento.create({
       data: { inicio, assunto, tipo, clienteId, socioId },
+      include: { cliente: { select: { nome: true } }, socio: { select: { nome: true } } },
     });
-    return 'ok';
   });
+
+  if (!pedido) return 'conflito';
+  await notificar(socioId, `Novo pedido de ${pedido.cliente.nome} para ${quando(inicio)}.`);
+  await notificar(clienteId, `Pedido enviado para ${pedido.socio.nome} (${quando(inicio)}). A resposta chega em até 2 dias úteis.`);
+  return 'ok';
 }
 
 export async function registrarReuniao(
@@ -100,7 +106,7 @@ export async function registrarReuniao(
     return 'invalido';
   }
 
-  return prisma.$transaction(async (tx): Promise<'ok' | 'invalido' | 'conflito'> => {
+  const resultado = await prisma.$transaction(async (tx): Promise<'ok' | 'invalido' | 'conflito'> => {
     await travarSocio(tx, socioId);
 
     const cliente = await tx.usuario.findFirst({ where: { id: clienteId, perfil: 'CLIENTE' } });
@@ -116,4 +122,10 @@ export async function registrarReuniao(
     });
     return 'ok';
   });
+
+  if (resultado === 'ok') {
+    const socio = await prisma.usuario.findUnique({ where: { id: socioId }, select: { nome: true } });
+    await notificar(clienteId, `${socio?.nome} marcou uma reunião com você para ${quando(inicio)}.`);
+  }
+  return resultado;
 }

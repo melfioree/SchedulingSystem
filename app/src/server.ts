@@ -9,6 +9,7 @@ import { exigirLogin, exigirPerfil, telaInicial } from './middlewares/auth';
 import { mostrarAgendar, listarHorarios, pedirAgendamento } from './controllers/agendamentoController';
 import { mostrarPerfil, salvarPerfil } from './controllers/perfilController';
 import { mostrarReunioes, cancelar, responder, registrar } from './controllers/reuniaoController';
+import { carregarNotificacoes, lerNotificacoes } from './controllers/notificacaoController';
 import { formatarData, formatarHora } from './models/regras';
 
 const app = express(); 
@@ -40,6 +41,8 @@ app.use((req, res, next) => {
   res.locals.usuario = req.session.usuario ?? null;
   next();
 });
+
+app.use(carregarNotificacoes);
 
 const limiteConvite = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -74,6 +77,8 @@ app.get('/reunioes', exigirLogin, mostrarReunioes);
 app.post('/reunioes/registrar', exigirPerfil('SOCIO'), registrar);
 app.post('/reunioes/:id/cancelar', exigirLogin, cancelar);
 app.post('/reunioes/:id/responder', exigirPerfil('SOCIO'), responder);
+
+app.post('/notificacoes/lidas', exigirLogin, lerNotificacoes);
 
 app.listen(3000, () => {
   console.log('Rodando em http://localhost:3000');

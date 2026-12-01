@@ -38,6 +38,7 @@ model Usuario {
 
   agendamentosComoCliente Agendamento[] @relation("DoCliente")
   agendamentosComoSocio   Agendamento[] @relation("DoSocio")
+  notificacoes            Notificacao[]
 }
 
 model Agendamento {
@@ -48,6 +49,10 @@ model Agendamento {
   status         StatusAgendamento @default(PENDENTE)
   criadoEm       DateTime          @default(now())
   tipo TipoReuniao @default(ONLINE)
+  avisoSocio     Boolean           @default(false)
+  avisoCliente   Boolean           @default(false)
+  lembrete       Boolean           @default(false)
+  motivo         String?
 
   clienteId Int
   cliente   Usuario @relation("DoCliente", fields: [clienteId], references: [id])
@@ -55,4 +60,17 @@ model Agendamento {
   socio     Usuario @relation("DoSocio", fields: [socioId], references: [id])
 
   @@index([socioId, inicio]) //acelera a principal bsuca no bd pelas reunioes do sócio
+}
+
+model Notificacao {
+  id        Int      @id @default(autoincrement())
+  mensagem  String
+  dataEnvio DateTime @default(now())
+  lida      Boolean  @default(false)
+  emailEnviado Boolean @default(false)
+
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@index([usuarioId, dataEnvio])
 }

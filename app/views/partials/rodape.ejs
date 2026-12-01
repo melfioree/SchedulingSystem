@@ -28,6 +28,43 @@
     }, espera);
   });
 
+  document.querySelectorAll('.info-contato').forEach(function (botao) {
+    new bootstrap.Popover(botao, {
+      html: true,
+      container: 'body',
+      placement: 'bottom',
+      content: function () { return document.getElementById(botao.dataset.alvo).innerHTML; },
+    });
+  });
+
+  document.addEventListener('click', function (evento) {
+    if (evento.target.closest('.popover')) return;
+    var clicado = evento.target.closest('.info-contato');
+    document.querySelectorAll('.info-contato').forEach(function (botao) {
+      var popover = bootstrap.Popover.getInstance(botao);
+      if (botao !== clicado && popover) popover.hide();
+    });
+  });
+
+  document.addEventListener('keydown', function (evento) {
+    if (evento.key !== 'Escape') return;
+    document.querySelectorAll('.info-contato').forEach(function (botao) {
+      var popover = bootstrap.Popover.getInstance(botao);
+      if (popover) popover.hide();
+    });
+  });
+
+  var sino = document.querySelector('.btn-sino');
+  if (sino) {
+    sino.addEventListener('shown.bs.dropdown', function () {
+      var contador = sino.querySelector('.contador');
+      if (!contador) return;
+      fetch('/notificacoes/lidas', { method: 'POST' }).then(function (resposta) {
+        if (resposta.ok) contador.remove();
+      });
+    });
+  }
+
   document.addEventListener('hidden.bs.modal', function (evento) {
     evento.target.querySelectorAll('.mostrar-senha[aria-pressed="true"]').forEach(function (botao) { botao.click(); });
   });
