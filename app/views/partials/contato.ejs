@@ -1,0 +1,9 @@
+<% const idContato = 'contato-' + origem + '-' + r.id; %>
+<button type="button" class="info-contato" data-bs-toggle="popover" data-alvo="<%= idContato %>" aria-label="Ver contato de <%= r.cliente.nome %>">i</button>
+<template id="<%= idContato %>">
+  <div class="contato">
+    <strong><%= r.cliente.nome %></strong>
+    <div><a href="mailto:<%= r.cliente.email %>"><%= r.cliente.email %></a></div>
+    <div><%= r.telefoneCliente || 'Telefone não informado' %></div>
+  </div>
+</template>

@@ -54,7 +54,7 @@
                     <%= dataTexto %><br>
                     <small class="text-muted"><%= horaTexto %></small>
                   </td>
-                  <td class="text-break"><%= r.cliente.nome %></td>
+                  <td class="text-break"><%= r.cliente.nome %><%- include('partials/contato', { r: r, origem: 'pendente' }) %></td>
                   <td class="text-break">
                     <%= r.assunto %><br>
                     <small class="text-muted">
@@ -145,16 +145,20 @@
         <h2 class="modal-title h5" id="tituloCancelar">Cancelar reunião?</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
       </div>
-      <div class="modal-body">
-        <p class="mb-2" id="resumoCancelar"></p>
-        <p class="small text-muted mb-0">O horário será liberado para outros pedidos.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar</button>
-        <form method="post" id="formCancelar">
+      <form method="post" id="formCancelar">
+        <div class="modal-body">
+          <p class="mb-2" id="resumoCancelar"></p>
+          <p class="small text-muted">O horário será liberado para outros pedidos.</p>
+          <label class="form-label" for="motivoCancelar">Justificativa (opcional)</label>
+          <textarea class="form-control" id="motivoCancelar" name="motivo" rows="2" maxlength="<%= motivoMax %>"
+                    placeholder="<%= eSocio ? 'Ex.: Não consigo nesse horário. Posso atender na quinta, às 10h.' : 'Ex.: Tive um imprevisto.' %>"></textarea>
+          <p class="small text-muted mt-1 mb-0">A outra pessoa vê esse texto na notificação.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar</button>
           <button type="submit" class="btn btn-danger">Cancelar reunião</button>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -206,7 +210,11 @@
           </div>
           <div class="modal-body">
             <p class="mb-2" id="resumoRecusarPedido"></p>
-            <p class="small text-muted mb-0">O horário será liberado e o cliente verá o pedido como recusado.</p>
+            <p class="small text-muted">O horário será liberado e o cliente verá o pedido como recusado.</p>
+            <label class="form-label" for="motivoRecusar">Justificativa (opcional)</label>
+            <textarea class="form-control" id="motivoRecusar" name="motivo" rows="2" maxlength="<%= motivoMax %>"
+                      placeholder="Ex.: Não consigo nesse horário. Posso atender na quinta, às 10h."></textarea>
+            <p class="small text-muted mt-1 mb-0">O cliente vê esse texto na notificação.</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar</button>
@@ -237,6 +245,8 @@
           }
           var duracao = form.querySelector('select[name="duracao"]');
           if (duracao) duracao.selectedIndex = 0;
+          var motivo = form.querySelector('textarea[name="motivo"]');
+          if (motivo) motivo.value = '';
           modal.show();
         });
       });

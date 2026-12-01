@@ -32,12 +32,15 @@
                   <%= formatarHora(r.inicio) %><% if (r.fim) { %> às <%= formatarHora(r.fim) %><% } %>
                 </small>
               </td>
-              <td class="text-break"><%= outro %></td>
+              <td class="text-break">
+                <%= outro %><% if (eSocio) { %><%- include('contato', { r: r, origem: 'agenda' }) %><% } %>
+              </td>
               <td class="text-break">
                 <%= r.assunto %><br>
                 <small class="text-muted"><%= r.tipo === 'PRESENCIAL' ? 'Presencial' : 'Online' %></small>
+                <% if (r.motivo) { %><br><small class="text-muted">Motivo: <%= r.motivo %></small><% } %>
               </td>
-              <td><span class="badge text-bg-<%= cores[r.statusExibido] %>"><%= nomes[r.statusExibido] %></span></td>
+              <td><span class="badge text-bg-<%= cores[r.status] %>"><%= nomes[r.status] %></span></td>
               <td class="text-end">
                 <% if (r.podeCancelar) { %>
                   <button class="btn btn-sm btn-outline-danger cancelar" type="button"

@@ -8,9 +8,9 @@ import {
 } from '../models/reuniaoService';
 import { registrarReuniao } from '../models/agendamentoService';
 import {
-  pedidoExpirou,
   lerDia,
   lerTipo,
+  lerMotivo,
   horariosDoDia,
   somarMinutos,
   rotuloDuracao,
@@ -18,6 +18,7 @@ import {
   formatarDiaISO,
   DURACOES_MIN,
   ASSUNTO_MAX,
+  MOTIVO_MAX,
 } from '../models/regras';
 import { mensagemDe } from '../mensagens';
 
@@ -30,14 +31,12 @@ export async function mostrarReunioes(req: Request, res: Response) {
     const agora = new Date();
 
     const itens = (await listarReunioes(usuario)).map((r) => {
-      const expirou = r.status === 'PENDENTE' && pedidoExpirou(r.criadoEm, agora);
       const ativa = r.status === 'PENDENTE' || r.status === 'CONFIRMADO';
       return {
         ...r,
         telefoneCliente: formatarTelefone(r.cliente.telefone),
         fim: r.status === 'CONFIRMADO' && r.duracaoMinutos ? somarMinutos(r.inicio, r.duracaoMinutos) : null,
-        statusExibido: expirou ? 'EXPIRADO' : r.status,
-        podeCancelar: ativa && !expirou && r.inicio > agora,
+        podeCancelar: ativa && r.inicio > agora,
       };
     });
 
@@ -48,7 +47,7 @@ export async function mostrarReunioes(req: Request, res: Response) {
 
     const pendentes = eSocio
       ? itens
-          .filter((r) => r.status === 'PENDENTE' && r.statusExibido === 'PENDENTE' && r.inicio > agora)
+          .filter((r) => r.status === 'PENDENTE')
           .sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
       : [];
 
@@ -58,6 +57,7 @@ export async function mostrarReunioes(req: Request, res: Response) {
     res.render('reunioes', {
       eSocio,
       assuntoMax: ASSUNTO_MAX,
+      motivoMax: MOTIVO_MAX,
       aba,
       proximas,
       anteriores,
@@ -78,7 +78,7 @@ export async function cancelar(req: Request, res: Response) {
   try {
     const id = Number(req.params.id);
     const usuario = req.session.usuario!;
-    const cancelada = Number.isInteger(id) && (await cancelarReuniao(id, usuario));
+    const cancelada = Number.isInteger(id) && (await cancelarReuniao(id, usuario, lerMotivo(req.body.motivo)));
     const aba = usuario.perfil === 'SOCIO' ? '&aba=agenda' : '';
     res.redirect('/reunioes?msg=' + (cancelada ? 'cancelada' : 'nao-cancelada') + aba);
   } catch (erro) {
@@ -96,7 +96,7 @@ export async function responder(req: Request, res: Response) {
     if (!Number.isInteger(id)) return volta('pedido-indisponivel');
 
     if (req.body.acao === 'recusar') {
-      return volta((await recusarPedido(socioId, id)) ? 'recusada' : 'pedido-indisponivel');
+      return volta((await recusarPedido(socioId, id, lerMotivo(req.body.motivo))) ? 'recusada' : 'pedido-indisponivel');
     }
 
     const resultado = await confirmarPedido(socioId, id, Number(req.body.duracao));
