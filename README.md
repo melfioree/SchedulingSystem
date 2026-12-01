@@ -7,6 +7,8 @@ Prof. Edvard Martins de Oliveira. Sistema web em que clientes de uma consultoria
 reuniões e os sócios aprovam, recusam, registram e acompanham os agendamentos. Aplica conceitos de
 engenharia de software, do levantamento de requisitos aos testes automatizados.
 
+![Portal de Agendamento](docs/demonstracao.png)
+
 ## Estrutura
 
 ```
