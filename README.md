@@ -47,16 +47,48 @@ O cadastro de sócio é feito em uma página separada e só é possível com um 
 
 **Regras automáticas:** reuniões em dias úteis das 8h às 18h, sem conflito de horário. Pedidos pendentes expiram em 2 dias úteis, e a expiração é gravada no banco. O sino de notificações avisa sobre prazos e lembretes, e o e-mail pelo Gmail é opcional. Se o e-mail falhar, o agendamento continua normalmente.
 
-## Conceitos de engenharia de software aplicados
+## Arquitetura e conceitos de engenharia de software
 
-- **Requisitos e modelagem:** requisitos funcionais e não funcionais, casos de uso e diagramas UML, documentados no [documento de software](docs/documento-de-software.pdf).
-- **Planejamento:** desenvolvimento em sprints, com quadro Kanban.
-- **Arquitetura em camadas:** rotas, controladores, regras e serviços, e telas ficam separados (`controllers/`, `models/`, `views/`).
-- **Regras de negócio isoladas:** as regras (CPF, dia útil, prazo, conflito de horário) ficam em funções puras, fáceis de testar.
+Aplicação monolítica em camadas (MVC com camada de serviços), em um único servidor Node.js:
+
+```mermaid
+flowchart TB
+    U["Cliente ou Sócio<br/>(navegador)"]
+    subgraph APP["Aplicação web: Node.js, Express e TypeScript"]
+        direction TB
+        R["server.ts<br/>rotas"]
+        M["middlewares<br/>login e perfil"]
+        C["controllers"]
+        V["views<br/>EJS e Bootstrap"]
+        S["serviços<br/>agendamento, reunião e notificação"]
+        G["regras.ts<br/>regras puras, testadas com Jest"]
+        E["email.ts"]
+    end
+    DB[("PostgreSQL<br/>acessado com Prisma")]
+    GM["Gmail"]
+    U -->|"requisição HTTP"| R
+    R --> M
+    M --> C
+    C -->|"renderiza"| V
+    C -->|"chama"| S
+    S -->|"valida com"| G
+    S -->|"grava e consulta"| DB
+    S -.->|"envio opcional"| E
+    E -.->|"falha só é registrada"| GM
+```
+
+**Decisões de projeto**
+- **Regras isoladas:** CPF, dia útil, prazo, conflito de horário e duração ficam em funções puras (`regras.ts`), sem banco, o que permite testá-las com Jest.
+- **E-mail desacoplado:** é enviado depois de gravar a notificação. Se o Gmail falhar, o agendamento continua e a falha é registrada.
+- **Acesso por perfil:** os middlewares bloqueiam telas de sócio para clientes antes de chegar aos controllers.
+- **Expiração sem processo em segundo plano:** os pedidos vencidos são atualizados quando um usuário abre uma tela.
+
+**Outras práticas aplicadas**
+- **Requisitos e modelagem:** requisitos funcionais e não funcionais, casos de uso e diagramas UML, no [documento de software](docs/documento-de-software.pdf) (a arquitetura está detalhada na seção 7).
+- **Planejamento:** sprints e quadro Kanban.
 - **Testes automatizados:** 14 testes com Jest sobre as regras de negócio.
-- **Banco versionado:** PostgreSQL com Prisma e migrations, e o banco sobe com Docker Compose.
-- **Tolerância a falhas:** a falha no envio de e-mail é registrada e não bloqueia o agendamento.
-- **Segurança básica:** senhas com hash, sessão, código de convite para sócios com limite de tentativas.
+- **Banco versionado:** migrations do Prisma, e o PostgreSQL sobe com Docker Compose.
+- **Segurança básica:** senhas com hash, sessão e código de convite para sócios, com limite de tentativas.
 - **Controle de versão:** commits no padrão Conventional Commits.
 
 ## Como executar
