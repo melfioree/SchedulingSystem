@@ -52,7 +52,7 @@ O cadastro de sócio é feito em uma página separada e só é possível com um 
 Aplicação monolítica em camadas (MVC com camada de serviços), em um único servidor Node.js:
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 30}}}%%
+%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"nodeSpacing": 15, "rankSpacing": 20}}}%%
 flowchart TB
     U["Cliente ou Sócio (navegador)"]
     R["server.ts: rotas<br/>middlewares: login e perfil"]
