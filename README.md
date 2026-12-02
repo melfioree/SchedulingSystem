@@ -116,7 +116,7 @@ Expiração e avisos são verificados quando alguém abre uma tela, sem tarefa a
 
 ## Créditos
 
-Disciplina ECOT11A — Laboratório de Engenharia de Software, UNIFEI (2026.2), ministrada pelo Prof. Edvard Martins de Oliveira. 
+Disciplina ECOT11A — Laboratório de Engenharia de Software, UNIFEI (2026.2), ministrada pelo Prof. Edvard Martins de Oliveira. <br>
 Código sob licença MIT.
 
 ## Autora
