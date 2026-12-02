@@ -52,25 +52,22 @@ O cadastro de sócio é feito em uma página separada e só é possível com um 
 Aplicação monolítica em camadas (MVC com camada de serviços), em um único servidor Node.js:
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"nodeSpacing": 15, "rankSpacing": 10}}}%%
-flowchart TB
-    U["Cliente ou Sócio (navegador)"]
-    R["server.ts: rotas<br/>middlewares: login e perfil"]
-    C["controllers"]
-    V["views: EJS e Bootstrap"]
-    S["serviços: agendamento,<br/>reunião e notificação"]
-    G["regras.ts: regras puras,<br/>testadas com Jest"]
-    E["email.ts"]
+%%{init: {"themeVariables": {"fontSize": "12px"}, "flowchart": {"nodeSpacing": 25, "rankSpacing": 40}}}%%
+flowchart LR
+    U["Cliente ou Sócio<br/>(navegador)"]
+    subgraph SRV["Aplicação web: Node.js, Express e TypeScript"]
+        CT["<b>Controle</b><br/>server.ts: rotas<br/>middlewares: login e perfil<br/>controllers"]
+        MD["<b>Modelo</b><br/>serviços: agendamento, reunião e notificação<br/>regras.ts: regras puras, testadas com Jest<br/>email.ts"]
+        AP["<b>Apresentação</b><br/>views: EJS e Bootstrap"]
+    end
     DB[("PostgreSQL<br/>acessado com Prisma")]
     GM["Gmail"]
-    U -->|"requisição HTTP"| R
-    R -->|"exige login e perfil"| C
-    C -->|"renderiza"| V
-    C -->|"chama"| S
-    S -->|"valida com"| G
-    S -->|"grava e consulta"| DB
-    S -.->|"envio opcional"| E
-    E -.->|"falha só é registrada"| GM
+    U -->|"requisição HTTP"| CT
+    CT --> MD
+    CT --> AP
+    U <-->|"página"| AP
+    MD -->|"grava e consulta"| DB
+    MD -.->|"envio opcional"| GM
 ```
 
 **Decisões de projeto**
