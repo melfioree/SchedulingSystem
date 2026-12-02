@@ -52,23 +52,19 @@ O cadastro de sócio é feito em uma página separada e só é possível com um 
 Aplicação monolítica em camadas (MVC com camada de serviços), em um único servidor Node.js:
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 30}}}%%
 flowchart TB
-    U["Cliente ou Sócio<br/>(navegador)"]
-    subgraph APP["Aplicação web: Node.js, Express e TypeScript"]
-        direction TB
-        R["server.ts<br/>rotas"]
-        M["middlewares<br/>login e perfil"]
-        C["controllers"]
-        V["views<br/>EJS e Bootstrap"]
-        S["serviços<br/>agendamento, reunião e notificação"]
-        G["regras.ts<br/>regras puras, testadas com Jest"]
-        E["email.ts"]
-    end
+    U["Cliente ou Sócio (navegador)"]
+    R["server.ts: rotas<br/>middlewares: login e perfil"]
+    C["controllers"]
+    V["views: EJS e Bootstrap"]
+    S["serviços: agendamento,<br/>reunião e notificação"]
+    G["regras.ts: regras puras,<br/>testadas com Jest"]
+    E["email.ts"]
     DB[("PostgreSQL<br/>acessado com Prisma")]
     GM["Gmail"]
     U -->|"requisição HTTP"| R
-    R --> M
-    M --> C
+    R -->|"exige login e perfil"| C
     C -->|"renderiza"| V
     C -->|"chama"| S
     S -->|"valida com"| G
